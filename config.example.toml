@@ -1,0 +1,43 @@
+# lookahead-subs configuration.
+# Copy to the default location (run `lookahead-subs init-config`) or pass with -c.
+# Every option is optional; the values below are the defaults.
+# Tip: use single-quoted strings for Windows paths so backslashes stay literal.
+
+[whisper]
+model = "large-v3-turbo"
+device = "auto"               # "auto", "cuda" or "cpu"
+compute_type = "int8_float16" # lighter on VRAM and power; auto-downgraded to int8 on CPU
+language = "ja"
+beam_size = 5
+vad_filter = true             # skip silence and music instead of transcribing them
+audio_track = "auto"          # "auto" follows the player's audio track, or give 0, 1, ...
+
+[translator]
+enabled = true
+backend = "ollama"
+url = "http://localhost:11434"
+model = "qwen2.5:7b"         # on an 8 GB GPU try "gemma3:4b" if VRAM gets tight
+target_language = "English"
+context_lines = 4             # previous lines sent along for context
+timeout_s = 60.0
+keep_alive = "10m"            # how long Ollama keeps the model in VRAM when idle
+
+# Keep names consistent across the whole video:
+[translator.glossary]
+# "\u30b5\u30af\u30e9" = "Sakura"
+
+[lookahead]
+seconds = 90.0                # keep subtitles ready this far ahead of the playhead
+chunk_seconds = 30.0          # audio per Whisper call
+poll_seconds = 1.0
+
+[output]
+mode = "both"                 # "source", "target" or "both" (translation above original)
+directory = ""                # empty = <data dir>/subs
+
+[player]
+kind = "mpv"
+ipc = '\\.\pipe\mpvsocket'    # on Linux/macOS use '/tmp/mpvsocket'
+
+[power]
+low_priority = true
